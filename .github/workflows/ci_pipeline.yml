@@ -1,0 +1,39 @@
+
+name: ML Training CI Pipeline
+
+on:
+  push:
+    paths:
+      - 'src/**'
+      - 'configs/**'
+      - 'data/**'
+
+  schedule:
+    - cron: '0 2 * * *'
+
+  workflow_dispatch:
+
+env:
+  PYTHON_VERSION: '3.10'
+  MODEL_VERSION: ${{ github.sha }}
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: 'pip'
+      - run: pip install -r requirements.txt
+      - run: python train.py
+
+  validate:
+    runs-on: ubuntu-latest
+    needs: train
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+      - run: pip install -r requirements.txt
+      - run: python validate.py
